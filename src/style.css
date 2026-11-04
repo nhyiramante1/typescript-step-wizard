@@ -1,0 +1,337 @@
+:root {
+  --blue: #4a90d9;
+  --blue-dark: #2f6fb3;
+  --red: #d93025;
+  --green: #2e9e6b;
+  --ink: #2d3748;
+  --muted: #718096;
+  --line: #e2e8f0;
+  --page: #eef2f7;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  background: var(--page);
+}
+
+.demo-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.demo-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.6rem;
+}
+
+.demo-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* The wizard card */
+.wizard {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 8%);
+}
+
+.wizard-header {
+  text-align: center;
+}
+
+.wizard-title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.wizard-description {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Step indicator: a row of circles joined by lines. The line is drawn by each item's
+   ::before, reaching back to the previous circle. */
+.wizard-step-indicator {
+  display: flex;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wizard-step-indicator-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.wizard-step-indicator-item + .wizard-step-indicator-item::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--line);
+}
+
+.wizard-step-indicator-item.completed + .wizard-step-indicator-item::before,
+.wizard-step-indicator-item.completed + .wizard-step-indicator-item.current::before {
+  background: var(--green);
+}
+
+.wizard-step-indicator-jump {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wizard-step-indicator-circle {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.wizard-step-indicator-label {
+  margin-top: 0.35rem;
+  padding: 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.wizard-step-indicator-item.current .wizard-step-indicator-circle {
+  background: var(--blue);
+  color: white;
+}
+
+.wizard-step-indicator-item.current .wizard-step-indicator-label {
+  color: var(--blue-dark);
+  font-weight: 500;
+}
+
+.wizard-step-indicator-item.completed .wizard-step-indicator-circle {
+  background: var(--green);
+  color: white;
+}
+
+.wizard-step-indicator-jump:hover .wizard-step-indicator-label {
+  text-decoration: underline;
+}
+
+/* Steps */
+.wizard-step {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fafbfd;
+}
+
+.wizard-step[hidden] {
+  display: none;
+}
+
+.wizard-step-title {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.wizard-step label {
+  display: block;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.wizard-step input:not([type="radio"], [type="checkbox"], [type="file"]),
+.wizard-step select {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.wizard-step input[type="file"] {
+  display: block;
+  margin-top: 0.3rem;
+  font-weight: 400;
+}
+
+.wizard-step fieldset {
+  margin: 0 0 0.9rem;
+  padding: 0;
+  border: 0;
+}
+
+.wizard-step legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.wizard-step fieldset label,
+.wizard-step .inline-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-weight: 400;
+}
+
+.field-hint {
+  margin: -0.4rem 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #ebf4ff;
+  color: #2c5282;
+  font-size: 0.8rem;
+}
+
+.field-hint ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* Inline errors: a red border on the field and a message below it */
+.wizard-invalid:not([type="radio"], [type="checkbox"]) {
+  border-color: var(--red) !important;
+}
+
+.wizard-invalid[type="radio"],
+.wizard-invalid[type="checkbox"] {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
+
+.wizard-error {
+  margin: -0.5rem 0 0.9rem;
+  color: var(--red);
+  font-size: 0.8rem;
+}
+
+/* Confirmation summary */
+.wizard-summary-group {
+  margin-bottom: 1rem;
+}
+
+.wizard-summary-title {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.wizard-summary-group dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.wizard-summary-group dt {
+  color: var(--muted);
+}
+
+.wizard-summary-group dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons */
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+}
+
+.wizard-button {
+  padding: 0.5rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.wizard-button:hover:not(:disabled) {
+  background: var(--blue-dark);
+}
+
+.wizard-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wizard-previous {
+  background: white;
+  border: 1px solid #cbd5e0;
+  color: var(--ink);
+}
+
+.wizard-previous:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* The event output box under the wizard */
+.demo-output {
+  max-width: 640px;
+  margin: 1rem auto 0;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #1a202c;
+  color: #a0e8af;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* On a narrow screen only the current step keeps its label, so the bar still fits */
+@media (max-width: 560px) {
+  .wizard {
+    padding: 1rem;
+  }
+
+  .wizard-step-indicator-item:not(.current) .wizard-step-indicator-label {
+    display: none;
+  }
+}

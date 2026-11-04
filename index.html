@@ -8,6 +8,112 @@
 </head>
 
 <body>
+  <header class="demo-header">
+    <h1>Wizard Framework Demo</h1>
+    <p>A multi-step wizard built from plain HTML sections</p>
+  </header>
+
+  <div id="wizard" data-title="User Registration" data-description="Please fill in your information to create an account">
+
+    <!-- Which step follows is chosen in src/main.ts with wizard.onNextStep, from this radio. -->
+    <section class="wizard-step" data-name="Account Type">
+      <fieldset>
+        <legend>I'm signing up as...</legend>
+        <label><input type="radio" name="accountType" value="individual" checked> An individual</label>
+        <label><input type="radio" name="accountType" value="business"> A business</label>
+      </fieldset>
+    </section>
+
+    <!-- Reached for individuals. data-next skips Business Details, which page order alone
+         would lead to, so both branches meet again at Account Setup. -->
+    <section class="wizard-step" data-name="Personal Information" data-next="Account Setup">
+      <label>First Name
+        <input name="firstName" required minlength="2" placeholder="Enter your first name">
+      </label>
+      <label>Last Name
+        <input name="lastName" required placeholder="Enter your last name">
+      </label>
+      <label>Email Address
+        <input type="email" name="email" required placeholder="you@example.com">
+      </label>
+      <label>Age
+        <input type="number" name="age" min="18" max="120" required>
+      </label>
+    </section>
+
+    <!-- Reached for businesses. No data-next is needed: Account Setup is next in page order. -->
+    <section class="wizard-step" data-name="Business Details">
+      <label>Company Name
+        <input name="companyName" required placeholder="Acme Inc.">
+      </label>
+      <label>Business Type
+        <select name="businessType">
+          <option value="llc">LLC</option>
+          <option value="corporation">Corporation</option>
+          <option value="sole-proprietorship" selected>Sole Proprietorship</option>
+          <option value="partnership">Partnership</option>
+        </select>
+      </label>
+      <label>Number of Employees
+        <input type="number" name="employeeCount" min="1" placeholder="1">
+      </label>
+    </section>
+
+    <section class="wizard-step" data-name="Account Setup">
+      <label>Password
+        <input type="password" name="password" required minlength="8"
+          pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+          data-error-message="Password must be at least 8 characters and include an uppercase letter, a lowercase letter, and a number."
+          placeholder="Enter a strong password">
+      </label>
+      <div class="field-hint">
+        Your password must have:
+        <ul>
+          <li>at least 8 characters</li>
+          <li>an uppercase letter (A-Z)</li>
+          <li>a lowercase letter (a-z)</li>
+          <li>a number (0-9)</li>
+        </ul>
+      </div>
+      <label>Confirm Password
+        <input type="password" name="confirmPassword" required
+          data-error-message="Please re-enter your password."
+          placeholder="Re-enter your password">
+      </label>
+      <label class="inline-label">
+        <input type="checkbox" name="terms" required>
+        I agree to the Terms of Service and Privacy Policy
+      </label>
+    </section>
+
+    <section class="wizard-step" data-name="Preferences">
+      <label>Preferred Theme
+        <select name="theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system" selected>System Default</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Notification Preferences</legend>
+        <label><input type="radio" name="notifications" value="all"> All notifications</label>
+        <label><input type="radio" name="notifications" value="important" checked> Important only</label>
+        <label><input type="radio" name="notifications" value="none"> None</label>
+      </fieldset>
+      <label>Profile Photo (optional)
+        <input type="file" name="photo" accept="image/*">
+      </label>
+      <label class="inline-label">
+        <input type="checkbox" name="newsletter">
+        Subscribe to our newsletter
+      </label>
+    </section>
+
+    <section class="wizard-step" data-name="Confirmation" data-summary></section>
+  </div>
+
+  <pre id="output" class="demo-output">Event output will appear here...</pre>
+
   <script type="module" src="/src/main.ts"></script>
 </body>
 
