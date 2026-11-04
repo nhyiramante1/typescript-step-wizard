@@ -55,6 +55,11 @@ export class Step {
     this.refresh();
   }
 
+  // The summary hides these, so a password is never printed on the confirmation screen.
+  isSecret(name: string): boolean {
+    return listFields(this.element).some((field) => field.name === name && field.type === "password");
+  }
+
   // Reads the page again and updates the atoms. This is the only place that writes them.
   private refresh(): void {
     const fields = listFields(this.element);

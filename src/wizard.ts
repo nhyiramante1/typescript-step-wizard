@@ -1,11 +1,14 @@
 import { atom, computed } from "nanostores";
 import { renderIndicator } from "./indicator";
 import { Step } from "./step";
+import { formatValue, humanize, renderSummary } from "./summary";
 import type {
   AllValues,
   Direction,
   IndicatorItem,
+  NextStepFn,
   StepNavigateDetail,
+  SummaryGroup,
   WizardCompleteDetail,
   WizardOptions,
 } from "./types";
@@ -25,6 +28,10 @@ export class Wizard {
   // the step on screen. Going back removes steps from the end; going forward adds one.
   readonly trail = atom<string[]>([]);
 
+  // The functions registered with onNextStep, by the name of the step they decide for.
+  // It is an atom so that registering one updates the indicator straight away.
+  readonly nextHandlers = atom<ReadonlyMap<string, NextStepFn>>(new Map());
+
   // Everything below is computed, so none of it can drift out of step with the atoms.
   readonly currentName;
   readonly allValues;
@@ -34,6 +41,7 @@ export class Wizard {
   readonly isLastStep;
   readonly canAdvance;
   readonly visitedValues;
+  readonly summaryGroups;
 
   private readonly options: Required<WizardOptions>;
   private readonly previousButton = document.createElement("button");
@@ -60,13 +68,11 @@ export class Wizard {
       (...all): Record<string, boolean> => Object.fromEntries(this.steps.map((step, i) => [step.name, all[i]!])),
     );
 
-    // The steps from the current one onward, following whichever route the answers
-    // lead to. Only the last step has nothing after it.
-    this.projectedPath = computed([this.trail], (trail) => {
-      const path = [trail[trail.length - 1]!];
-      for (let step = this.stepAfter(path[0]!); step; step = this.stepAfter(step.name)) path.push(step.name);
-      return path;
-    });
+    // The steps from the current one onward, following whichever route the answers lead
+    // to. It depends on the values, so changing an answer changes the path at once.
+    this.projectedPath = computed([this.trail, this.allValues, this.nextHandlers], (trail, all, handlers) =>
+      this.projectFrom(this.stepNamed(trail[trail.length - 1]!)!, new Set(trail), all, handlers),
+    );
 
     // Steps already passed are "completed". The current step and the ones the answers
     // lead to are shown too, and nothing else.
@@ -83,6 +89,21 @@ export class Wizard {
     // The values of the steps the user actually went through, in the order they went.
     this.visitedValues = computed([this.trail, this.allValues], (trail, all): AllValues =>
       Object.fromEntries(trail.filter((name) => !this.stepNamed(name)!.isSummary).map((name) => [name, all[name]!])),
+    );
+
+    // What the confirmation step lists: the visited steps only, so the branch that was
+    // not taken is left out. Steps with no fields would be empty groups, so they go too.
+    this.summaryGroups = computed(this.visitedValues, (visited): SummaryGroup[] =>
+      Object.entries(visited)
+        .map(([stepName, values]) => {
+          const step = this.stepNamed(stepName)!;
+          const entries = Object.entries(values).map(([name, value]) => ({
+            label: humanize(name),
+            text: step.isSecret(name) ? "********" : formatValue(value),
+          }));
+          return { title: stepName, entries };
+        })
+        .filter((group) => group.entries.length > 0),
     );
 
     this.buildChrome();
@@ -119,10 +140,40 @@ export class Wizard {
     return step;
   }
 
-  // Page order is the only rule so far.
-  private stepAfter(name: string): Step | undefined {
-    const index = this.steps.findIndex((step) => step.name === name);
-    return this.steps[index + 1];
+  // Tells the wizard where to go after a step. fn gets that step's values and every
+  // step's values, and returns the name of the next step (or nothing to defer).
+  onNextStep(fromStep: string, fn: NextStepFn): void {
+    this.getStep(fromStep);
+    this.nextHandlers.set(new Map(this.nextHandlers.get()).set(fromStep, fn));
+  }
+
+  // Decides which step comes after "from". The rules are checked in this order and the
+  // first one that names an existing step wins:
+  //   1. a function registered with wizard.onNextStep(fromStep, fn)
+  //   2. the step's data-next attribute
+  //   3. the next step in page order (nothing after the last one, which ends the wizard)
+  private resolveNextStep(from: Step, all: AllValues, handlers: ReadonlyMap<string, NextStepFn>): Step | undefined {
+    const chosen = handlers.get(from.name)?.(all[from.name]!, all);
+    const byFunction = chosen ? this.stepNamed(chosen) : undefined;
+    if (byFunction) return byFunction;
+
+    const byAttribute = from.nextName ? this.stepNamed(from.nextName) : undefined;
+    if (byAttribute) return byAttribute;
+
+    return this.steps[this.steps.indexOf(from) + 1];
+  }
+
+  // Follows resolveNextStep from "current" until it runs out. "seen" starts as the steps
+  // already visited, so a rule that points backwards cannot make the path loop forever.
+  private projectFrom(current: Step, seen: Set<string>, all: AllValues, handlers: ReadonlyMap<string, NextStepFn>): string[] {
+    const path = [current.name];
+    let step = this.resolveNextStep(current, all, handlers);
+    while (step && !seen.has(step.name)) {
+      path.push(step.name);
+      seen.add(step.name);
+      step = this.resolveNextStep(step, all, handlers);
+    }
+    return path;
   }
 
   private stepNamed(name: string): Step | undefined {
@@ -185,6 +236,13 @@ export class Wizard {
       title.className = "wizard-step-title";
       title.textContent = step.name;
       step.element.prepend(title);
+
+      // Where the confirmation step lists the answers.
+      if (step.isSummary) {
+        const entries = document.createElement("div");
+        entries.className = "wizard-entries";
+        step.element.append(entries);
+      }
     }
 
     this.element.prepend(header, indicatorHost);
@@ -203,6 +261,13 @@ export class Wizard {
     });
 
     this.indicatorItems.subscribe((items) => renderIndicator(indicatorHost, items));
+
+    this.summaryGroups.subscribe((groups) => {
+      for (const step of this.steps) {
+        const entries = step.element.querySelector<HTMLElement>(".wizard-entries");
+        if (step.isSummary && entries) renderSummary(entries, groups);
+      }
+    });
 
     this.trail.subscribe((trail) => {
       this.previousButton.disabled = trail.length < 2;
