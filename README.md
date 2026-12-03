@@ -1,9 +1,11 @@
 # Wizard
 
+A small framework for multi-step wizards (sign-up forms, checkout flows, onboarding), written in vanilla TypeScript and built with Vite. You write plain HTML. One line of code turns it into a wizard with a step indicator, validation, branching and a confirmation screen.
+
 Built for a Web Development course taught by Prof. Victor Norman, Calvin University, Fall 2026.
 Starter code by Prof. Victor Norman: an empty repository. My work: the framework, the demo registration wizard and the tests.
 
-A small framework for multi-step wizards (sign-up forms, checkout flows, onboarding), written in vanilla TypeScript and built with Vite. You write plain HTML. One line of code turns it into a wizard with a step indicator, validation, branching and a confirmation screen.
+![The demo registration wizard: five steps with a live indicator](docs/screenshot.png)
 
 There are no UI frameworks and no custom elements. State lives in [nanostores](https://github.com/nanostores/nanostores), and validation is the browser's own Constraint Validation API.
 
